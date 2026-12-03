@@ -1,2 +1,89 @@
-# Muviz-Edge-VIP
-An Xposed (LSPosed/Vector) module that unlocks Muviz Edge VIP at runtime — premium packs, ad-free, license-check bypass, clean UI — without modifying the original APK. Hooks: 10 precise method replacements, original signature intact.
+<div align="center">
+
+<img src="docs/icon.png" width="120" alt="Muviz Edge VIP">
+
+# Muviz Edge VIP
+
+**An Xposed module that unlocks Muviz Edge VIP at runtime — premium packs, ad-free, license-check bypass, clean UI — with the original APK left untouched.**
+
+[![Release](https://img.shields.io/github/v/release/SandipMods/MuvizEdgeVIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/SandipMods/MuvizEdgeVIP/releases)
+[![Downloads](https://img.shields.io/github/downloads/SandipMods/MuvizEdgeVIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/SandipMods/MuvizEdgeVIP/releases)
+[![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#install)
+[![Framework](https://img.shields.io/badge/Vector%20%7C%20LSPosed-required-5B3DF5?style=for-the-badge)](#install)
+
+<img src="docs/images/welcome-toast.png" width="200" alt="Welcome toast at the bottom of the screen">
+<img src="docs/images/premium-credit.png" width="200" alt="Premium tab with Unlimited Access and credit">
+<img src="docs/images/settings-credit.png" width="200" alt="Settings page with credit and hidden rows">
+<img src="docs/images/aod-footer-gone.png" width="200" alt="AOD grid ending at the last design card, no footer">
+
+</div>
+
+## Features
+
+- **Every premium pack unlocked:** all visualizer packs (lines, waves, lights, particles), color freedom and AOD freedom behave as purchased — no purchases, no unlock flow.
+- **Ad-free:** rewarded and interstitial ad loaders are disabled at the source, so locked-pack flows and transitions never load or show an ad.
+- **No Play license check:** the PairIP licensing check is neutralised — no crash, no expiry prompt.
+- **Clean AOD grid:** the "New AOD designs are in the works / Follow us / Connect with Us" footer item is never created, and the widgets promo banner is removed from both the AOD grid and Settings — the grid simply ends at the last design card.
+- **Clean Settings:** "Check for Update" and "Contact Support" rows (and their separators) are hidden, and the footer is widened to full width.
+- **Branding done right:** a "Moded By Sandip Mod's" credit appears under *You have Unlimited Access* in the Premium tab and in the Settings footer, and a white welcome pill with the module icon shows as a real system **Toast at the standard bottom-center position** ~0.5 s after launch, sliding in over 450 ms and auto-dismissing after ~3 s.
+- **Nothing repacked:** hooks are installed at process start. The target app keeps its original signature, its data, and its Play Store updates.
+
+Every hook loads independently: if one target changes in a future app update, that feature logs a failure and the rest keep working.
+
+Full technical details — hook table, smali-parity notes, build pipeline: [MODULE.md](MODULE.md).
+
+## Install
+
+1. Get the APK from [Releases](https://github.com/SandipMods/MuvizEdgeVIP/releases).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
+
+Needs Android 12 or newer (the target app requires it), root with **Magisk 24+ and Zygisk enabled** for the framework. The module itself asks for no permissions.
+
+## Compatibility
+
+| Muviz Edge | Module | Status |
+|---|---|---|
+| 2.1.6.0 (145) | 1.3 (build 4) | ✅ Working — footer removal added |
+| 2.1.6.0 (145) | 1.2 (build 3) | ✅ Working — launcher icon, bottom toast |
+| 2.1.6.0 (145) | 1.1 (build 2) | ✅ Working — no icon, centered toast |
+| 2.1.6.0 (145) | 1.0 (build 1) | ❌ Superseded — stub return-type bug |
+
+Tested on an Android 13 emulator (x86_64) with Vector 2.2 (3120) and the Play-Store build of Muviz Edge. Muviz Edge renames its internal classes between updates — when a target disappears, that feature is logged as failed and turned off rather than guessed at.
+
+## How it works
+
+The module is a plain `IXposedHookLoadPackage` implementation. In `handleLoadPackage` it filters for the main process of `com.sparkine.muvizedge` and installs:
+
+- **4 `XC_MethodReplacement` constant-return hooks** — premium state (`lh.c(String)` → `true`), rewarded-ad loader (`lu1.a(Context, hs0)` → `void`), interstitial-ad loader (`zs0.a(Context)` → `void`), PairIP license check (`LicenseClient.checkLicense` → `void`);
+- **1 remote-config flip** — the `show_widgets_banner` flag (`je0.a(String)`) is forced to `false` before the server-sent value is read, so the promo banner adapter item is never created;
+- **1 adapter trim** — the AOD designs grid's `getItemCount` (`wx1.a()`) returns `size + 1` instead of `size + 2`, so the footer item (view type 2, `screen_list_footer`) is never bound;
+- **3 view hooks** — `SettingsFragment.w(...)` and `ProFragment.H(...)` *after* hooks that hide rows and inject credits, and `HomeActivity.onCreate` *after* for the welcome toast.
+
+The module only **references** the Xposed API — the framework (Vector's legacy bridge or LSPosed) provides the real implementation at runtime. This is a hard requirement with Vector: if the API classes are compiled into the module's dex, the module is rejected with *"The Xposed API classes are compiled into the module's APK"*.
+
+[Architecture and full hook table](MODULE.md#how-it-works) · [build pipeline](MODULE.md#build)
+
+## Known limits
+
+- **Version-locked targets:** hooks reference obfuscated names (`lh.c`, `lu1.a`, `zs0.a`, `wx1.a`, `je0.a`). A Muviz Edge update that renames them disables the affected features (each failure is logged individually) — the app itself never crashes.
+- **Welcome toast on newer Androids:** view toasts can be restricted by framework toast policy on future Android versions; the hook still runs and everything else is unaffected.
+- **English only:** the toast and credit strings are English.
+- Tested on an emulator; on a physical phone you need Magisk + Zygisk + Vector/LSPosed installed first.
+
+## Troubleshooting
+
+| Problem | Try |
+|---|---|
+| No `[MuvizEdgeVIP]` lines in the framework log | Module not loaded: check it is enabled in the Vector/LSPosed manager with Muviz Edge in scope, then force-stop the app. |
+| Manager log says *"Cannot load module … Xposed API classes compiled into the APK"* | You are not using an official release APK — rebuild with the API stubs kept out of the dex. |
+| Module loads but a feature is missing | Check the log for that feature's `… hook ok` line; a failed hook logs its stack trace and the others still apply. |
+| Module loaded, app looks unmodified | Hooks attach at process start: force-stop Muviz Edge (not just background it) or reboot. |
+
+Framework log location (Vector): `/data/adb/lspd/log/modules_*.log`.
+
+## Credits and license
+
+Built with [Vector](https://github.com/JingMatrix/Vector) (JingMatrix) as the hook framework, [apktool](https://apktool.org) and [jadx](https://github.com/skylot/jadx) for analysis, and the [libxposed](https://github.com/libxposed/api) API surface.
+
+Muviz Edge is © its developer (Sparkine). This project is not affiliated with, endorsed by, or connected to the developer in any way. Provided **for personal and educational use only** — no APKs from the Play Store are redistributed here; the module ships hooks only.
