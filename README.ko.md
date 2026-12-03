@@ -1,0 +1,91 @@
+<div align="center">
+
+<img src="docs/icon.png" width="120" alt="Muviz Edge VIP">
+
+# Muviz Edge VIP
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · **한국어** · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
+
+**Xposed 모듈이 10개의 메서드 훅으로 런타임에 Muviz Edge Premium을 잠금 해제하며, 원본 APK는 전혀 수정되지 않습니다.**
+
+[![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
+[![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
+[![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#설치)
+[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+
+<img src="docs/images/welcome-toast.png" width="200" alt="화면 하단에 표시되는 환영 토스트">
+<img src="docs/images/premium-credit.png" width="200" alt="Unlimited Access와 크레딧이 표시된 Premium 탭">
+<img src="docs/images/settings-credit.png" width="200" alt="크레딧이 표시되고 행이 숨겨진 설정 페이지">
+<img src="docs/images/aod-footer-gone.png" width="200" alt="마지막 디자인 카드에서 끝나는 AOD 그리드, 푸터 없음">
+
+</div>
+
+## 기능
+
+- **모든 프리미엄 팩 잠금 해제:** 모든 시각화 팩(라인, 웨이브, 라이트, 파티클), 컬러 프리덤, AOD 프리덤이 구매한 것처럼 동작합니다 — 구매도, 잠금 해제 절차도 필요 없습니다.
+- **광고 없음:** 리워드 광고와 전면(interstitial) 광고 로더를 근원에서 비활성화하므로, 잠긴 팩의 흐름과 전환 화면에서 광고가 로드되거나 표시되지 않습니다.
+- **Play 라이선스 검사 없음:** PairIP 라이선스 검사를 무력화 — 크래시도, 만료 알림도 없습니다.
+- **깔끔한 AOD 그리드:** "New AOD designs are in the works / Follow us / Connect with Us" 푸터 항목은 아예 생성되지 않고, AOD 그리드와 설정 양쪽에서 위젯 프로모션 배너가 제거됩니다 — 그리드는 마지막 디자인 카드에서 끝납니다.
+- **깔끔한 설정:** "Check for Update"와 "Contact Support" 행(및 구분선)을 숨기고, 푸터를 전체 폭으로 넓힙니다.
+- **브랜딩:** Premium 탭의 *You have Unlimited Access* 아래와 설정 푸터에 "Moded By Sandip Mod's" 크레딧이 표시되고, 실행 약 0.5초 후 모듈 아이콘이 들어간 흰색 환영 필이 표준 **하단 중앙 위치에 실제 시스템 Toast로** 나타나 450ms 동안 슬라이드 인하며 약 3초 후 자동으로 사라집니다.
+- **재패킹 없음:** 훅은 프로세스 시작 시 설치됩니다. 대상 앱은 원본 서명, 데이터, Play 스토어 업데이트를 그대로 유지합니다.
+
+각 훅은 독립적으로 로드됩니다. 이후 앱 업데이트에서 대상이 바뀌면 그 기능은 실패를 로그에 기록하고 나머지는 계속 동작합니다.
+
+전체 기술 세부사항 — 훅 표, smali 대응 노트, 빌드 파이프라인: [MODULE.md](MODULE.md) (영어).
+
+## 설치
+
+1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)에서 APK를 받거나 [v1.3을 직접 다운로드](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)하세요.
+2. [Vector](https://github.com/JingMatrix/Vector) 또는 LSPosed에서 활성화하고 스코프에 **Muviz Edge**(`com.sparkine.muvizedge`)를 추가하세요.
+3. Muviz Edge를 강제 종료한 뒤 다시 여세요.
+
+Android 12 이상(대상 앱의 요구 사항)이 필요하고, 프레임워크에는 root와 **Zygisk가 활성화된 Magisk 24+**가 필요합니다. 모듈 자체는 권한을 요구하지 않습니다.
+
+## 호환성
+
+| Muviz Edge | 모듈 | 상태 |
+|---|---|---|
+| 2.1.6.0 (145) | 1.3 (build 4) | ✅ 동작 — 푸터 제거 추가 |
+| 2.1.6.0 (145) | 1.2 (build 3) | ✅ 동작 — 런처 아이콘, 하단 토스트 |
+| 2.1.6.0 (145) | 1.1 (build 2) | ✅ 동작 — 아이콘 없음, 중앙 토스트 |
+| 2.1.6.0 (145) | 1.0 (build 1) | ❌ 대체됨 — 스텁 반환 타입 버그 |
+
+Android 13 에뮬레이터(x86_64), Vector 2.2 (3120), Play 스토어 빌드의 Muviz Edge에서 테스트했습니다. Muviz Edge는 대부분의 업데이트에서 내부 클래스 이름을 바꿉니다 — 모듈이 대상을 찾지 못하면 추측 대신 그 기능을 끄고 로그를 남깁니다.
+
+## 작동 방식
+
+이 모듈은 단순한 `IXposedHookLoadPackage` 구현입니다. `handleLoadPackage`에서 `com.sparkine.muvizedge`의 메인 프로세스를 필터링한 뒤 다음을 설치합니다:
+
+- **4개의 `XC_MethodReplacement` 상수 반환 훅** — 프리미엄 상태(`lh.c(String)` → `true`), 리워드 광고 로더(`lu1.a(Context, hs0)` → `void`), 전면 광고 로더(`zs0.a(Context)` → `void`), PairIP 라이선스 검사(`LicenseClient.checkLicense` → `void`);
+- **1개의 원격 구성 반전** — 서버 값을 읽기 전에 `show_widgets_banner` 플래그(`je0.a(String)`)를 강제로 `false`로 만들어 프로모션 배너 어댑터 항목이 생성되지 않게 합니다;
+- **1개의 어댑터 축소** — AOD 디자인 그리드의 `getItemCount`(`wx1.a()`)가 `size + 2` 대신 `size + 1`을 반환하여 푸터 항목(뷰 타입 2, `screen_list_footer`)이 바인딩되지 않게 합니다;
+- **3개의 뷰 훅** — 행을 숨기고 크레딧을 주입하는 `SettingsFragment.w(...)`와 `ProFragment.H(...)`의 *after* 훅, 그리고 환영 토스트를 담당하는 `HomeActivity.onCreate`의 *after* 훅.
+
+모듈은 Xposed API를 **참조만** 합니다 — 실제 구현은 프레임워크(Vector의 legacy bridge 또는 LSPosed)가 런타임에 제공합니다. Vector에서는 이것이 엄격한 요구 사항입니다: API 클래스가 모듈의 dex에 컴파일되어 있으면 *"The Xposed API classes are compiled into the module's APK"*라는 이유로 거부됩니다.
+
+[아키텍처와 전체 훅 표](MODULE.md#how-it-works) · [빌드 파이프라인](MODULE.md#build) (모두 영어)
+
+## 알려진 한계
+
+- **버전 고정 대상:** 훅은 난독화된 이름(`lh.c`, `lu1.a`, `zs0.a`, `wx1.a`, `je0.a`)을 참조합니다. 이를 바꾸는 Muviz Edge 업데이트는 해당 기능을 비활성화합니다(각 실패는 개별적으로 기록) — 앱 자체는 절대 크래시하지 않습니다.
+- **새 Android에서의 환영 토스트:** 미래의 Android 버전은 프레임워크 토스트 정책으로 뷰 토스트를 제한할 수 있습니다. 그 경우 환영 필만 숨겨집니다 — 외관상 문제일 뿐 다른 것은 영향을 받지 않습니다.
+- **영어 전용:** 토스트와 크레딧 문자열은 영어입니다.
+- 에뮬레이터에서 테스트했습니다. 실제 폰에서는 Magisk + Zygisk + Vector/LSPosed를 먼저 설치해야 합니다.
+
+## 문제 해결
+
+| 문제 | 시도할 것 |
+|---|---|
+| 프레임워크 로그에 `[MuvizEdgeVIP]` 줄이 없음 | 모듈이 로드되지 않음: Vector/LSPosed 매니저에서 활성화되어 있고 스코프에 Muviz Edge가 있는지 확인한 뒤 앱을 강제 종료하세요. |
+| 매니저 로그에 *"Cannot load module … Xposed API classes compiled into the APK"*라고 표시됨 | 공식 Release APK가 아닙니다 — API 스텁을 dex 밖에 두고 다시 빌드하세요. |
+| 모듈은 로드되지만 기능이 빠짐 | 로그에서 그 기능의 `… hook ok` 줄을 찾아보세요. 실패한 훅은 스택을 기록하고 나머지 훅은 여전히 적용됩니다. |
+| 모듈은 로드되었는데 앱이 변한 것 같지 않음 | 훅은 프로세스 시작 시 연결됩니다: Muviz Edge를 강제 종료하거나(백그라운드로만 넘기지 말고) 재부팅하세요. |
+
+프레임워크 로그 위치(Vector): `/data/adb/lspd/log/modules_*.log`.
+
+## 크레딧 및 라이선스
+
+훅 프레임워크로 [Vector](https://github.com/JingMatrix/Vector)(JingMatrix), 분석에 [apktool](https://apktool.org)과 [jadx](https://github.com/skylot/jadx), API 서피스로 [libxposed](https://github.com/libxposed/api)를 사용하여 제작되었습니다.
+
+Muviz Edge는 그 개발사(Sparkine)의 저작물입니다. 이 프로젝트는 개발사와 제휴하거나 승인받지 않았습니다. **개인 및 교육 목적으로만** 제공됩니다 — Play 스토어의 APK를 여기서 재배포하지 않으며, 모듈은 훅만 포함합니다.
