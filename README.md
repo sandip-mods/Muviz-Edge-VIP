@@ -6,10 +6,11 @@
 
 **An Xposed module that unlocks Muviz Edge VIP at runtime — premium packs, ad-free, license-check bypass, clean UI — with the original APK left untouched.**
 
-[![Release](https://img.shields.io/github/v/release/SandipMods/MuvizEdgeVIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/SandipMods/MuvizEdgeVIP/releases)
-[![Downloads](https://img.shields.io/github/downloads/SandipMods/MuvizEdgeVIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/SandipMods/MuvizEdgeVIP/releases)
+[![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
+[![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#install)
 [![Framework](https://img.shields.io/badge/Vector%20%7C%20LSPosed-required-5B3DF5?style=for-the-badge)](#install)
+[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Welcome toast at the bottom of the screen">
 <img src="docs/images/premium-credit.png" width="200" alt="Premium tab with Unlimited Access and credit">
@@ -34,7 +35,7 @@ Full technical details — hook table, smali-parity notes, build pipeline: [MODU
 
 ## Install
 
-1. Get the APK from [Releases](https://github.com/SandipMods/MuvizEdgeVIP/releases).
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.3 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk).
 2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
 3. Force-stop Muviz Edge and open it again.
 
