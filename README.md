@@ -4,7 +4,7 @@
 
 # Muviz Edge VIP
 
-**An Xposed module that unlocks Muviz Edge VIP, with every change made at runtime by ten method hooks and the original APK left untouched.**
+**An Xposed module that unlocks Muviz Edge Premium, with every change made at runtime by ten method hooks and the original APK left untouched.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
