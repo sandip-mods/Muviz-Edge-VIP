@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#instalasi)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Toast sambutan di bagian bawah layar">
 <img src="docs/images/premium-credit.png" width="200" alt="Tab Premium dengan Unlimited Access dan kredit">
@@ -35,19 +35,17 @@ Setiap hook dimuat secara independen: jika satu target berubah pada pembaruan ap
 
 Detail teknis lengkap — tabel hook, catatan paritas smali, pipeline build: [MODULE.md](MODULE.md) (bahasa Inggris).
 
-## Instalasi
+## Install
 
-1. Ambil APK dari [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) atau [unduh v1.4 langsung](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
-2. Aktifkan di [Vector](https://github.com/JingMatrix/Vector) atau LSPosed dengan **Muviz Edge** (`com.sparkine.muvizedge`) dalam scope.
-3. Force-stop Muviz Edge lalu buka lagi.
-
-Butuh Android 12 atau lebih baru (syarat aplikasi target), root dengan **Magisk 24+ dan Zygisk aktif** untuk kerangka kerja. Modulnya sendiri tidak meminta izin apa pun.
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## Kompatibilitas
 
 | Muviz Edge | Modul | Status |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Berfungsi — pemeriksa pembaruan, dialog instan saat peluncuran, tombol beranimasi |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ Berfungsi — pemeriksa pembaruan, dialog instan saat peluncuran, tombol beranimasi |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Berfungsi — penghapusan footer ditambahkan |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Berfungsi — ikon launcher, toast bawah |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Berfungsi — tanpa ikon, toast tengah |
@@ -57,15 +55,15 @@ Diujikan pada emulator Android 13 (x86_64) dengan Vector 2.2 (3120) dan build Mu
 
 ## Cara kerja
 
-Modul ini adalah implementasi `IXposedHookLoadPackage` biasa. Di `handleLoadPackage` ia menyaring proses utama `com.sparkine.muvizedge`, lalu memasang:
+Modul ini menggunakan **libxposed API 102** modern (`io.github.libxposed.api`, Vector 2.2+ / LSPosed API ≥ 102). `onPackageReady` menyaring proses utama `com.sparkine.muvizedge`, melepas diri di proses lain, lalu memasang sepuluh interceptor melalui refleksi dan `hook(member).intercept(...)`:
 
-- **4 hook `XC_MethodReplacement` berembalian konstan** — status premium (`lh.c(String)` → `true`), pemuat iklan rewarded (`lu1.a(Context, hs0)` → `void`), pemuat iklan interstitial (`zs0.a(Context)` → `void`), pemeriksaan lisensi PairIP (`LicenseClient.checkLicense` → `void`);
-- **1 pembalikan konfigurasi remote** — flag `show_widgets_banner` (`je0.a(String)`) dipaksa ke `false` sebelum nilai dari server dibaca, sehingga item banner promosi tidak pernah dibuat;
-- **1 pemangkasan adapter** — `getItemCount` petak desain AOD (`wx1.a()`) mengembalikan `size + 1` alih-alih `size + 2`, sehingga item footer (tipe tampilan 2, `screen_list_footer`) tidak pernah diikat;
-- **3 hook tampilan** — hook *after* pada `SettingsFragment.w(...)` dan `ProFragment.H(...)` yang menyembunyikan baris dan menyuntikkan kredit, serta hook *after* pada `HomeActivity.onCreate` untuk toast sambutan;
-- **1 hook pemeriksa pembaruan** (baru di 1.4) — *after* pada `HomeActivity.onCreate`: setiap peluncuran mengambil `Update.json` dan menampilkan dialog pembaruan jika ada `versionCode` yang lebih tinggi.
+- **4 interceptor berembalian konstan** — status premium (`lh.c(String)` → `true`), pemuat iklan rewarded (`lu1.a(Context, hs0)` → `null`), pemuat iklan interstitial (`zs0.a(Context)` → `null`), pemeriksaan lisensi PairIP (`LicenseClient.checkLicense` → `null`);
+- **1 pembalikan konfigurasi remote** — flag `show_widgets_banner` (`je0.a(String)`) dipaksa ke `false` sebelum nilai server dibaca, sehingga item banner promosi tidak pernah dibuat;
+- **1 pemangkasan adapter** — `getItemCount` petak AOD (`wx1.a()`) mengembalikan `size + 1` alih-alih `size + 2`, sehingga item footer (tipe tampilan 2, `screen_list_footer`) tidak pernah diikat;
+- **3 interceptor tampilan** — `AodFragment.H(...)`, `SettingsFragment.w(...)` dan `ProFragment.H(...)` menyembunyikan banner dan baris serta menyuntikkan kredit setelah tata letak asli di-inflate;
+- **1 interceptor aktivitas utama** — `HomeActivity.onCreate` menjalankan toast sambutan dan pemeriksaan pembaruan (baru di 1.4) bersama-sama.
 
-Modul hanya **merujuk** API Xposed — implementasi aslinya disediakan kerangka kerja (legacy bridge Vector atau LSPosed) saat runtime. Ini syarat mutlak Vector: jika kelas API dikompilasi ke dalam dex modul, modul ditolak dengan pesan *"The Xposed API classes are compiled into the module's APK"*.
+`module.prop` mengaktifkan `exceptionMode=protective` dan `autoHotReload=true`; memperbarui modul di manajer mengganti semua hook lama di tempat. Kelas API (hanya kompilasi) tidak pernah dimasukkan ke dalam dex APK.
 
 [Arsitektur dan tabel hook lengkap](MODULE.md#how-it-works) · [pipeline build](MODULE.md#build) (keduanya bahasa Inggris)
 

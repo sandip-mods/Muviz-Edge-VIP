@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#インストール)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="画面下部に表示されるウェルカムトースト">
 <img src="docs/images/premium-credit.png" width="200" alt="Unlimited Access とクレジットが表示された Premium タブ">
@@ -35,19 +35,17 @@
 
 技術詳細の全文——フック表、smali 対応メモ、ビルドパイプライン：[MODULE.md](MODULE.md)（英語）。
 
-## インストール
+## Install
 
-1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) から APK を取得するか、[v1.4 を直接ダウンロード](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)してください。
-2. [Vector](https://github.com/JingMatrix/Vector) または LSPosed で有効化し、スコープに **Muviz Edge**（`com.sparkine.muvizedge`）を追加します。
-3. Muviz Edge を強制停止して再度開きます。
-
-Android 12 以降（対象アプリの要件）、フレームワークには root と **Zygisk を有効にした Magisk 24+** が必要です。モジュール自体は権限を要求しません。
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## 互換性
 
 | Muviz Edge | モジュール | 状態 |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 動作 — アップデートチェッカー、起動時の即時ダイアログ、アニメーションボタン |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ 動作 — アップデートチェッカー、起動時の即時ダイアログ、アニメーションボタン |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 動作 — フッター除去を追加 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 動作 — アイコン、下部トースト |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 動作 — アイコンなし、中央トースト |
@@ -57,15 +55,15 @@ Android 13 エミュレーター（x86_64）、Vector 2.2 (3120)、Play スト�
 
 ## 仕組み
 
-このモジュールは単純な `IXposedHookLoadPackage` 実装です。`handleLoadPackage` で `com.sparkine.muvizedge` のメインプロセスをフィルターし、次をインストールします：
+モジュールはモダンな **libxposed API 102**（`io.github.libxposed.api`、Vector 2.2+ / LSPosed API 102 以上）を使用します。`onPackageReady` は `com.sparkine.muvizedge` のメインプロセスだけを対象にし、それ以外では直ちにデタッチして、リフレクションと `hook(member).intercept(...)` で 10 個のインターセプターをインストールします：
 
-- **4 つの `XC_MethodReplacement` 定数返却フック** — プレミアム状態（`lh.c(String)` → `true`）、リワード広告ローダー（`lu1.a(Context, hs0)` → `void`）、インタースティシャル広告ローダー（`zs0.a(Context)` → `void`）、PairIP ライセンスチェック（`LicenseClient.checkLicense` → `void`）；
-- **1 つのリモート設定フリップ** — サーバー値を読む前に `show_widgets_banner` フラグ（`je0.a(String)`）を強制的に `false` にし、プロモバナーのアダプターアイテムが生成されないようにします；
-- **1 つのアダプタートリム** — AOD デザイングリッドの `getItemCount`（`wx1.a()`）は `size + 2` の代わりに `size + 1` を返し、フッターアイテム（ビュータイプ 2、`screen_list_footer`）がバインドされないようにします；
-- **3 つのビューフック** — 行を隠してクレジットを注入する `SettingsFragment.w(...)` と `ProFragment.H(...)` の *after* フック、およびウェルカムトースト用の `HomeActivity.onCreate` の *after* フック；
-- **1 つのアップデートチェックフック**（1.4 の新機能）——`HomeActivity.onCreate` の *after*：起動のたびに `Update.json` を取得し、より大きい `versionCode` があればアップデートダイアログを表示します。
+- **定数返却インターセプター ×4** — プレミアム状態（`lh.c(String)` → `true`）、リワード広告ローダー（`lu1.a(Context, hs0)` → `null`）、インタースティシャル広告ローダー（`zs0.a(Context)` → `null`）、PairIP ライセンスチェック（`LicenseClient.checkLicense` → `null`）；
+- **リモート設定の反転 ×1** — `show_widgets_banner` フラグ（`je0.a(String)`）をサーバー値の読み取り前に `false` へ強制し、プロモバナー項目を作らせません；
+- **アダプターの切り詰め ×1** — AOD グリッドの `getItemCount`（`wx1.a()`）が `size + 2` ではなく `size + 1` を返し、フッター項目（ビュータイプ 2、`screen_list_footer`）をバインドしません；
+- **ビューのインターセプター ×3** — `AodFragment.H(...)`、`SettingsFragment.w(...)`、`ProFragment.H(...)` が元のレイアウト展開後にバナーと行を隠し、クレジットを挿入します；
+- **ホームアクティビティのインターセプター ×1** — `HomeActivity.onCreate` でウェルカム Toast と更新チェック（1.4 の新機能）をまとめて実行します。
 
-モジュールは Xposed API を**参照するだけ**です——実際の実装はフレームワーク（Vector の legacy bridge または LSPosed）が実行時に提供します。Vector ではこれが厳格な要件です：API クラスがモジュールの dex にコンパイルされていると、*「The Xposed API classes are compiled into the module's APK」*という理由で拒否されます。
+`module.prop` は `exceptionMode=protective` と `autoHotReload=true` を有効にします。マネージャーでモジュールを更新すると、すべてのフックがその場で置き換えられます。コンパイル専用の API クラスは APK の dex に含まれません。
 
 [アーキテクチャとフック表の全文](MODULE.md#how-it-works) · [ビルドパイプライン](MODULE.md#build)（いずれも英語）
 

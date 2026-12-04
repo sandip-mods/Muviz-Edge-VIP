@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#instalación)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Toast de bienvenida en la parte inferior de la pantalla">
 <img src="docs/images/premium-credit.png" width="200" alt="Pestaña Premium con Unlimited Access y el crédito">
@@ -35,19 +35,17 @@ Cada hook se carga de forma independiente: si un objetivo cambia en una futura a
 
 Detalles técnicos completos — tabla de hooks, notas de paridad smali, proceso de compilación: [MODULE.md](MODULE.md) (en inglés).
 
-## Instalación
+## Install
 
-1. Obtén el APK de [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) o [descarga la v1.4 directamente](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
-2. Actívalo en [Vector](https://github.com/JingMatrix/Vector) o LSPosed con **Muviz Edge** (`com.sparkine.muvizedge`) en el ámbito.
-3. Fuerza la detención de Muviz Edge y ábrelo de nuevo.
-
-Necesita Android 12 o más reciente (lo exige la app objetivo), root con **Magisk 24+ y Zygisk activado** para el framework. El módulo en sí no pide ningún permiso.
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## Compatibilidad
 
 | Muviz Edge | Módulo | Estado |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Funcionando — comprobador de actualizaciones, diálogo instantáneo al inicio, botones animados |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ Funcionando — comprobador de actualizaciones, diálogo instantáneo al inicio, botones animados |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Funcionando — eliminación del pie añadida |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Funcionando — icono, toast inferior |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Funcionando — sin icono, toast centrado |
@@ -57,15 +55,15 @@ Probado en un emulador de Android 13 (x86_64) con Vector 2.2 (3120) y la compila
 
 ## Cómo funciona
 
-El módulo es una implementación sencilla de `IXposedHookLoadPackage`. En `handleLoadPackage` filtra el proceso principal de `com.sparkine.muvizedge` e instala:
+El módulo usa la moderna **API libxposed 102** (`io.github.libxposed.api`, Vector 2.2+ / LSPosed API ≥ 102). `onPackageReady` filtra el proceso principal de `com.sparkine.muvizedge`, se desconecta en cualquier otro proceso e instala diez interceptores mediante reflexión y `hook(member).intercept(...)`:
 
-- **4 hooks `XC_MethodReplacement` de retorno constante** — estado premium (`lh.c(String)` → `true`), cargador de anuncios recompensados (`lu1.a(Context, hs0)` → `void`), cargador de anuncios intersticiales (`zs0.a(Context)` → `void`), comprobación de licencia PairIP (`LicenseClient.checkLicense` → `void`);
+- **4 interceptores de retorno constante** — estado premium (`lh.c(String)` → `true`), cargador de anuncios recompensados (`lu1.a(Context, hs0)` → `null`), cargador de anuncios intersticiales (`zs0.a(Context)` → `null`), comprobación de licencia PairIP (`LicenseClient.checkLicense` → `null`);
 - **1 inversión de configuración remota** — el flag `show_widgets_banner` (`je0.a(String)`) se fuerza a `false` antes de leer el valor del servidor, por lo que el elemento banner del adaptador nunca se crea;
-- **1 recorte de adaptador** — el `getItemCount` de la cuadrícula de diseños AOD (`wx1.a()`) devuelve `size + 1` en lugar de `size + 2`, por lo que el elemento de pie (tipo de vista 2, `screen_list_footer`) nunca se enlaza;
-- **3 hooks de vistas** — hooks *after* en `SettingsFragment.w(...)` y `ProFragment.H(...)` que ocultan filas e inyectan créditos, y un hook *after* en `HomeActivity.onCreate` para el toast de bienvenida;
-- **1 hook de comprobación de actualizaciones** (nuevo en 1.4) — *after* en `HomeActivity.onCreate`: en cada inicio consulta `Update.json` y muestra el diálogo de actualización cuando existe un `versionCode` mayor.
+- **1 recorte de adaptador** — el `getItemCount` de la cuadrícula AOD (`wx1.a()`) devuelve `size + 1` en lugar de `size + 2`, por lo que el elemento de pie (tipo de vista 2, `screen_list_footer`) nunca se enlaza;
+- **3 interceptores de vistas** — `AodFragment.H(...)`, `SettingsFragment.w(...)` y `ProFragment.H(...)` ocultan el banner y las filas e inyectan los créditos tras inflar el diseño original;
+- **1 interceptor de la actividad principal** — `HomeActivity.onCreate` ejecuta juntos el toast de bienvenida y la comprobación de actualizaciones (nuevo en 1.4).
 
-El módulo solo **referencia** la API de Xposed — la implementación real la proporciona el framework (el puente legacy de Vector o LSPosed) en tiempo de ejecución. Es un requisito estricto con Vector: si las clases de la API se compilan en el dex del módulo, este es rechazado con *"The Xposed API classes are compiled into the module's APK"*.
+`module.prop` activa `exceptionMode=protective` y `autoHotReload=true`; al actualizar el módulo en el gestor se reemplazan todos los hooks en su sitio. Las clases de la API (solo compilación) nunca se incluyen en el dex del APK.
 
 [Arquitectura y tabla completa de hooks](MODULE.md#how-it-works) · [proceso de compilación](MODULE.md#build) (en inglés)
 

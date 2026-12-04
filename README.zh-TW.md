@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#安裝)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="畫面底部的歡迎提示">
 <img src="docs/images/premium-credit.png" width="200" alt="Premium 頁顯示 Unlimited Access 與署名">
@@ -35,19 +35,17 @@
 
 完整技術細節——掛鉤表、smali 對照說明、建置流程：[MODULE.md](MODULE.md)（英語）。
 
-## 安裝
+## Install
 
-1. 從 [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) 取得 APK，或直接[下載 v1.4](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)。
-2. 在 [Vector](https://github.com/JingMatrix/Vector) 或 LSPosed 中啟用本模組，並將 **Muviz Edge**（`com.sparkine.muvizedge`）加入作用域。
-3. 強制停止 Muviz Edge 並重新開啟。
-
-需要 Android 12 或更新版本（目標應用程式本身的要求），框架需要 root 並安裝 **Magisk 24+ 且啟用 Zygisk**。模組本身不要求任何權限。
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## 相容性
 
 | Muviz Edge | 模組 | 狀態 |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 正常——更新檢查器、啟動即時對話框、動畫按鈕 |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ 正常——更新檢查器、啟動即時對話框、動畫按鈕 |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 正常——新增頁尾移除 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 正常——啟動圖示、底部 Toast |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 正常——無圖示、置中 Toast |
@@ -57,15 +55,15 @@
 
 ## 運作原理
 
-該模組是一個普通的 `IXposedHookLoadPackage` 實作。在 `handleLoadPackage` 中，它過濾 `com.sparkine.muvizedge` 的主程序，然後安裝：
+此模組使用現代 **libxposed API 102**（`io.github.libxposed.api`，Vector 2.2+ / LSPosed API ≥ 102）。`onPackageReady` 只處理 `com.sparkine.muvizedge` 的主程序，其他程序立即分離，並透過反射與 `hook(member).intercept(...)` 安裝十個攔截器：
 
-- **4 個 `XC_MethodReplacement` 常數返回掛鉤**——進階狀態（`lh.c(String)` → `true`）、獎勵廣告載入器（`lu1.a(Context, hs0)` → `void`）、插頁廣告載入器（`zs0.a(Context)` → `void`）、PairIP 授權檢查（`LicenseClient.checkLicense` → `void`）；
-- **1 個遠端設定翻轉**——在讀取伺服器下發的值之前，將 `show_widgets_banner` 旗標（`je0.a(String)`）強制為 `false`，因此宣傳橫幅轉接器項目永遠不會被建立；
-- **1 個轉接器裁剪**——AOD 設計格線的 `getItemCount`（`wx1.a()`）回傳 `size + 1` 而不是 `size + 2`，因此頁尾項目（檢視類型 2，`screen_list_footer`）永遠不會被綁定；
-- **3 個檢視掛鉤**——`SettingsFragment.w(...)` 與 `ProFragment.H(...)` 的 *after* 掛鉤用於隱藏列並注入署名，`HomeActivity.onCreate` 的 *after* 掛鉤負責歡迎 Toast；
-- **1 個更新檢查掛鉤**（1.4 新增）——`HomeActivity.onCreate` 的 *after*：每次啟動都會取得 `Update.json`，當存在更大的 `versionCode` 時顯示更新對話框。
+- **4 個常數回傳攔截器**——進階狀態（`lh.c(String)` → `true`）、獎勵廣告載入器（`lu1.a(Context, hs0)` → `null`）、插頁廣告載入器（`zs0.a(Context)` → `null`）、PairIP 授權檢查（`LicenseClient.checkLicense` → `null`）；
+- **1 個遠端設定翻轉**——在讀取伺服器值之前，將 `show_widgets_banner` 旗標（`je0.a(String)`）強制為 `false`，因此推廣橫幅適配器項目永遠不會被建立；
+- **1 個適配器裁剪**——AOD 網格的 `getItemCount`（`wx1.a()`）回傳 `size + 1` 而非 `size + 2`，因此頁尾項目（檢視類型 2，`screen_list_footer`）永遠不會被綁定；
+- **3 個檢視攔截器**——`AodFragment.H(...)`、`SettingsFragment.w(...)` 與 `ProFragment.H(...)` 在原始版面膨脹後隱藏橫幅與列並注入署名；
+- **1 個主活動攔截器**——`HomeActivity.onCreate` 同時執行歡迎 Toast 與更新檢查（1.4 新增）。
 
-模組只**引用** Xposed API——真實實作由框架（Vector 的 legacy bridge 或 LSPosed）在執行階段提供。這對 Vector 是硬性要求：如果 API 類別被編譯進模組的 dex，模組會被拒絕載入，提示 *"The Xposed API classes are compiled into the module's APK"*。
+`module.prop` 啟用 `exceptionMode=protective` 與 `autoHotReload=true`；在管理員中更新模組會就地替換所有舊鉤子。僅供編譯的 API 類別永遠不會被打包進 APK 的 dex。
 
 [架構與完整掛鉤表](MODULE.md#how-it-works) · [建置流程](MODULE.md#build)（均為英語）
 

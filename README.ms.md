@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#pemasangan)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Toast aluan di bahagian bawah skrin">
 <img src="docs/images/premium-credit.png" width="200" alt="Tab Premium dengan Unlimited Access dan kredit">
@@ -35,19 +35,17 @@ Setiap hook dimuat secara berasingan: jika satu sasaran berubah dalam kemas kini
 
 Butiran teknikal penuh — jadual hook, nota pariti smali, saluran binaan: [MODULE.md](MODULE.md) (bahasa Inggeris).
 
-## Pemasangan
+## Install
 
-1. Dapatkan APK daripada [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) atau [muat turun v1.4 terus](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
-2. Aktifkan ia dalam [Vector](https://github.com/JingMatrix/Vector) atau LSPosed dengan **Muviz Edge** (`com.sparkine.muvizedge`) dalam skop.
-3. Force-stop Muviz Edge dan buka semula.
-
-Memerlukan Android 12 atau lebih baharu (syarat aplikasi sasaran), root dengan **Magisk 24+ dan Zygisk diaktifkan** untuk rangka kerja. Modul itu sendiri tidak meminta sebarang kebenaran.
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## Keserasian
 
 | Muviz Edge | Modul | Status |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Berfungsi — pemeriksa kemas kini, dialog serta-merta semasa pelancaran, butang beranimasi |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ Berfungsi — pemeriksa kemas kini, dialog serta-merta semasa pelancaran, butang beranimasi |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Berfungsi — pembuangan pengaki ditambah |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Berfungsi — ikon pelancar, toast bawah |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Berfungsi — tanpa ikon, toast tengah |
@@ -57,15 +55,15 @@ Diujikan pada emulator Android 13 (x86_64) dengan Vector 2.2 (3120) dan binaan M
 
 ## Cara ia berfungsi
 
-Modul ini ialah pelaksanaan `IXposedHookLoadPackage` biasa. Dalam `handleLoadPackage` ia menapis proses utama `com.sparkine.muvizedge`, kemudian memasang:
+Modul ini menggunakan **libxposed API 102** moden (`io.github.libxposed.api`, Vector 2.2+ / LSPosed API ≥ 102). `onPackageReady` menapis proses utama `com.sparkine.muvizedge`, melepaskan diri dalam proses lain, kemudian memasang sepuluh interceptor melalui refleksi dan `hook(member).intercept(...)`:
 
-- **4 hook `XC_MethodReplacement` berpulangan malar** — status premium (`lh.c(String)` → `true`), pemuat iklan rewarded (`lu1.a(Context, hs0)` → `void`), pemuat iklan interstitial (`zs0.a(Context)` → `void`), semakan lesen PairIP (`LicenseClient.checkLicense` → `void`);
-- **1 pembalikan konfigurasi jauh** — bendera `show_widgets_banner` (`je0.a(String)`) dipaksa ke `false` sebelum nilai daripada pelayan dibaca, jadi item banner promosi tidak pernah dicipta;
-- **1 pemangkasan penyesuai** — `getItemCount` grid reka bentuk AOD (`wx1.a()`) memulangkan `size + 1` selain `size + 2`, jadi item pengaki (jenis paparan 2, `screen_list_footer`) tidak pernah diikat;
-- **3 hook paparan** — hook *after* pada `SettingsFragment.w(...)` dan `ProFragment.H(...)` yang menyembunyikan baris dan menyuntik kredit, serta hook *after* pada `HomeActivity.onCreate` untuk toast aluan;
-- **1 hook semakan kemas kini** (baharu dalam 1.4) — *after* pada `HomeActivity.onCreate`: setiap pelancaran mengambil `Update.json` dan memaparkan dialog kemas kini apabila `versionCode` lebih tinggi wujud.
+- **4 interceptor berpulangan malar** — status premium (`lh.c(String)` → `true`), pemuat iklan rewarded (`lu1.a(Context, hs0)` → `null`), pemuat iklan interstitial (`zs0.a(Context)` → `null`), semakan lesen PairIP (`LicenseClient.checkLicense` → `null`);
+- **1 pembalikan konfigurasi jauh** — bendera `show_widgets_banner` (`je0.a(String)`) dipaksa ke `false` sebelum nilai pelayan dibaca, jadi item banner promosi tidak pernah dicipta;
+- **1 pemangkasan penyesuai** — `getItemCount` grid AOD (`wx1.a()`) memulangkan `size + 1` selain `size + 2`, jadi item pengaki (jenis paparan 2, `screen_list_footer`) tidak pernah diikat;
+- **3 interceptor paparan** — `AodFragment.H(...)`, `SettingsFragment.w(...)` dan `ProFragment.H(...)` menyembunyikan banner dan baris serta menyuntik kredit selepas susun atur asal di-inflate;
+- **1 interceptor aktiviti utama** — `HomeActivity.onCreate` menjalankan toast aluan dan semakan kemas kini (baharu dalam 1.4) bersama-sama.
 
-Modul hanya **merujuk** API Xposed — pelaksanaan sebenar disediakan oleh rangka kerja (legacy bridge Vector atau LSPosed) semasa runtime. Ini syarat keras Vector: jika kelas API dikompil ke dalam dex modul, modul ditolak dengan mesej *"The Xposed API classes are compiled into the module's APK"*.
+`module.prop` mengaktifkan `exceptionMode=protective` dan `autoHotReload=true`; mengemas kini modul dalam pengurus menggantikan semua hook lama di tempatnya. Kelas API (kompilasi sahaja) tidak pernah dimasukkan ke dalam dex APK.
 
 [Seni bina dan jadual hook penuh](MODULE.md#how-it-works) · [saluran binaan](MODULE.md#build) (keduanya bahasa Inggeris)
 

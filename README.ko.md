@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#설치)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="화면 하단에 표시되는 환영 토스트">
 <img src="docs/images/premium-credit.png" width="200" alt="Unlimited Access와 크레딧이 표시된 Premium 탭">
@@ -35,19 +35,17 @@
 
 전체 기술 세부사항 — 훅 표, smali 대응 노트, 빌드 파이프라인: [MODULE.md](MODULE.md) (영어).
 
-## 설치
+## Install
 
-1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)에서 APK를 받거나 [v1.4를 직접 다운로드](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)하세요.
-2. [Vector](https://github.com/JingMatrix/Vector) 또는 LSPosed에서 활성화하고 스코프에 **Muviz Edge**(`com.sparkine.muvizedge`)를 추가하세요.
-3. Muviz Edge를 강제 종료한 뒤 다시 여세요.
-
-Android 12 이상(대상 앱의 요구 사항)이 필요하고, 프레임워크에는 root와 **Zygisk가 활성화된 Magisk 24+**가 필요합니다. 모듈 자체는 권한을 요구하지 않습니다.
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## 호환성
 
 | Muviz Edge | 모듈 | 상태 |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 동작 — 업데이트 검사기, 실행 시 즉시 대화상자, 애니메이션 버튼 |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ 동작 — 업데이트 검사기, 실행 시 즉시 대화상자, 애니메이션 버튼 |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 동작 — 푸터 제거 추가 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 동작 — 런처 아이콘, 하단 토스트 |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 동작 — 아이콘 없음, 중앙 토스트 |
@@ -57,15 +55,15 @@ Android 13 에뮬레이터(x86_64), Vector 2.2 (3120), Play 스토어 빌드의 
 
 ## 작동 방식
 
-이 모듈은 단순한 `IXposedHookLoadPackage` 구현입니다. `handleLoadPackage`에서 `com.sparkine.muvizedge`의 메인 프로세스를 필터링한 뒤 다음을 설치합니다:
+모듈은 최신 **libxposed API 102**(`io.github.libxposed.api`, Vector 2.2+ / LSPosed API 102 이상)를 사용합니다. `onPackageReady`는 `com.sparkine.muvizedge`의 메인 프로세스만 처리하고 그 외 프로세스에서는 즉시 분리하며, 리플렉션과 `hook(member).intercept(...)`로 10개의 인터셉터를 설치합니다:
 
-- **4개의 `XC_MethodReplacement` 상수 반환 훅** — 프리미엄 상태(`lh.c(String)` → `true`), 리워드 광고 로더(`lu1.a(Context, hs0)` → `void`), 전면 광고 로더(`zs0.a(Context)` → `void`), PairIP 라이선스 검사(`LicenseClient.checkLicense` → `void`);
-- **1개의 원격 구성 반전** — 서버 값을 읽기 전에 `show_widgets_banner` 플래그(`je0.a(String)`)를 강제로 `false`로 만들어 프로모션 배너 어댑터 항목이 생성되지 않게 합니다;
-- **1개의 어댑터 축소** — AOD 디자인 그리드의 `getItemCount`(`wx1.a()`)가 `size + 2` 대신 `size + 1`을 반환하여 푸터 항목(뷰 타입 2, `screen_list_footer`)이 바인딩되지 않게 합니다;
-- **3개의 뷰 훅** — 행을 숨기고 크레딧을 주입하는 `SettingsFragment.w(...)`와 `ProFragment.H(...)`의 *after* 훅, 그리고 환영 토스트를 담당하는 `HomeActivity.onCreate`의 *after* 훅;
-- **1개의 업데이트 확인 훅**(1.4의 새로운 기능) — `HomeActivity.onCreate`의 *after*: 실행할 때마다 `Update.json`을 가져와 더 큰 `versionCode`가 있으면 업데이트 대화상자를 표시합니다.
+- **상수 반환 인터셉터 4개** — 프리미엄 상태(`lh.c(String)` → `true`), 리워드 광고 로더(`lu1.a(Context, hs0)` → `null`), 전면 광고 로더(`zs0.a(Context)` → `null`), PairIP 라이선스 검사(`LicenseClient.checkLicense` → `null`);
+- **원격 설정 플립 1개** — `show_widgets_banner` 플래그(`je0.a(String)`)를 서버 값을 읽기 전에 `false`로 강제하여 프로모 배너 항목이 생성되지 않습니다;
+- **어댑터 트림 1개** — AOD 그리드의 `getItemCount`(`wx1.a()`)가 `size + 2` 대신 `size + 1`을 반환하여 푸터 항목(뷰 타입 2, `screen_list_footer`)이 바인딩되지 않습니다;
+- **뷰 인터셉터 3개** — `AodFragment.H(...)`, `SettingsFragment.w(...)`, `ProFragment.H(...)`가 원본 레이아웃 인플레이트 후 배너와 행을 숨기고 크레딧을 삽입합니다;
+- **홈 액티비티 인터셉터 1개** — `HomeActivity.onCreate`에서 환영 토스트와 업데이트 확인(1.4 신규)을 함께 실행합니다.
 
-모듈은 Xposed API를 **참조만** 합니다 — 실제 구현은 프레임워크(Vector의 legacy bridge 또는 LSPosed)가 런타임에 제공합니다. Vector에서는 이것이 엄격한 요구 사항입니다: API 클래스가 모듈의 dex에 컴파일되어 있으면 *"The Xposed API classes are compiled into the module's APK"*라는 이유로 거부됩니다.
+`module.prop`은 `exceptionMode=protective`와 `autoHotReload=true`를 활성화합니다. 매니저에서 모듈을 업데이트하면 모든 훅이 제자리에서 교체됩니다. 컴파일 전용 API 클래스는 APK dex에 포함되지 않습니다.
 
 [아키텍처와 전체 훅 표](MODULE.md#how-it-works) · [빌드 파이프라인](MODULE.md#build) (모두 영어)
 

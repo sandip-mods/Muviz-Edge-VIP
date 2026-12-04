@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#установка)
-[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
+[![Download](https://img.shields.io/badge/Download-v1.5-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Приветственный тост внизу экрана">
 <img src="docs/images/premium-credit.png" width="200" alt="Вкладка Premium с Unlimited Access и подписью">
@@ -35,19 +35,17 @@
 
 Полные технические детали — таблица хуков, заметки о соответствии smali, сборка: [MODULE.md](MODULE.md) (на английском).
 
-## Установка
+## Install
 
-1. Возьмите APK из [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) или [скачайте v1.4 напрямую](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
-2. Включите его в [Vector](https://github.com/JingMatrix/Vector) или LSPosed с **Muviz Edge** (`com.sparkine.muvizedge`) в scope.
-3. Остановите Muviz Edge принудительно и откройте снова.
-
-Требуется Android 12 или новее (это требует само целевое приложение), root с **Magisk 24+ и включённым Zygisk** для фреймворка. Сам модуль не запрашивает никаких разрешений.
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
+2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
+3. Force-stop Muviz Edge and open it again.
 
 ## Совместимость
 
 | Muviz Edge | Модуль | Статус |
 |---|---|---|
-| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Работает — проверка обновлений, мгновенный диалог при запуске, анимированные кнопки |
+| 2.1.6.0 (145) | 1.5 (build 6) | ✅ Работает — проверка обновлений, мгновенный диалог при запуске, анимированные кнопки |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Работает — добавлено удаление подвала |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Работает — иконка, тост внизу |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Работает — без иконки, тост по центру |
@@ -57,15 +55,15 @@
 
 ## Как это работает
 
-Модуль — обычная реализация `IXposedHookLoadPackage`. В `handleLoadPackage` он фильтрует основной процесс `com.sparkine.muvizedge` и устанавливает:
+Модуль использует современный **libxposed API 102** (`io.github.libxposed.api`, Vector 2.2+ / LSPosed API ≥ 102). `onPackageReady` отбирает основной процесс `com.sparkine.muvizedge`, в остальных процессах сразу отсоединяется и устанавливает десять перехватчиков через рефлексию и `hook(member).intercept(...)`:
 
-- **4 хука `XC_MethodReplacement` с постоянным возвратом** — премиум-состояние (`lh.c(String)` → `true`), загрузчик rewarded-рекламы (`lu1.a(Context, hs0)` → `void`), загрузчик interstitial-рекламы (`zs0.a(Context)` → `void`), проверка лицензии PairIP (`LicenseClient.checkLicense` → `void`);
-- **1 переключение remote-config** — флаг `show_widgets_banner` (`je0.a(String)`) принудительно выставляется в `false` до чтения значения с сервера, поэтому элемент промо-баннера никогда не создаётся;
-- **1 усечение адаптера** — `getItemCount` сетки дизайнов AOD (`wx1.a()`) возвращает `size + 1` вместо `size + 2`, поэтому элемент подвала (тип view 2, `screen_list_footer`) никогда не привязывается;
-- **3 хука представлений** — хуки *after* в `SettingsFragment.w(...)` и `ProFragment.H(...)` скрывают строки и добавляют подписи, а хук *after* в `HomeActivity.onCreate` отвечает за приветственный тост;
-- **1 хук проверки обновлений** (новое в 1.4) — *after* в `HomeActivity.onCreate`: при каждом запуске запрашивает `Update.json` и показывает диалог обновления, если существует больший `versionCode`.
+- **4 перехватчика с постоянным возвратом** — премиум-статус (`lh.c(String)` → `true`), загрузчик rewarded-рекламы (`lu1.a(Context, hs0)` → `null`), загрузчик interstitial-рекламы (`zs0.a(Context)` → `null`), проверка лицензии PairIP (`LicenseClient.checkLicense` → `null`);
+- **1 переворот remote-config** — флаг `show_widgets_banner` (`je0.a(String)`) принудительно ставится в `false` до чтения значения с сервера, поэтому промо-баннер в адаптере не создаётся;
+- **1 обрезка адаптера** — `getItemCount` сетки AOD (`wx1.a()`) возвращает `size + 1` вместо `size + 2`, поэтому нижний элемент (тип view 2, `screen_list_footer`) не привязывается;
+- **3 перехватчика view** — `AodFragment.H(...)`, `SettingsFragment.w(...)` и `ProFragment.H(...)` скрывают баннер и строки и добавляют подписи после раздувания исходного макета;
+- **1 перехватчик главной активности** — `HomeActivity.onCreate` запускает вместе приветственный Toast и проверку обновлений (новое в 1.4).
 
-Модуль только **ссылается** на API Xposed — реальную реализацию предоставляет фреймворк (legacy-мост Vector или LSPosed) во время выполнения. Это жёсткое требование Vector: если классы API скомпилированы в dex модуля, он отклоняется с сообщением *"The Xposed API classes are compiled into the module's APK"*.
+`module.prop` включает `exceptionMode=protective` и `autoHotReload=true`; при обновлении модуля в менеджере все хуки заменяются на месте. Классы API (только для компиляции) никогда не попадают в dex APK.
 
 [Архитектура и полная таблица хуков](MODULE.md#how-it-works) · [сборка](MODULE.md#build) (на английском)
 
