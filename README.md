@@ -6,13 +6,13 @@
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**An Xposed module that unlocks Muviz Edge Premium, with every change made at runtime by ten method hooks and the original APK left untouched.**
+**An Xposed module that unlocks Muviz Edge Premium, with every change made at runtime by eleven method hooks and the original APK left untouched.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#install)
 [![Framework](https://img.shields.io/badge/Vector%20%7C%20LSPosed-required-5B3DF5?style=for-the-badge)](#install)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Welcome toast at the bottom of the screen">
 <img src="docs/images/premium-credit.png" width="200" alt="Premium tab with Unlimited Access and credit">
@@ -29,6 +29,7 @@
 - **Clean AOD grid:** the "New AOD designs are in the works / Follow us / Connect with Us" footer item is never created, and the widgets promo banner is removed from both the AOD grid and Settings — the grid simply ends at the last design card.
 - **Clean Settings:** "Check for Update" and "Contact Support" rows (and their separators) are hidden, and the footer is widened to full width.
 - **Branding done right:** a "Moded By Sandip Mod's" credit appears under *You have Unlimited Access* in the Premium tab and in the Settings footer, and a white welcome pill with the module icon shows as a real system **Toast at the standard bottom-center position** ~0.5 s after launch, sliding in over 450 ms and auto-dismissing after ~3 s.
+- **Self-updating:** on every app launch the module checks `Update.json` in this repo and, when a newer build is out, shows a YouTube-style **Update available** dialog right at launch — with a soft fade/scale-in and pill buttons that animate on press. *Update* opens the release page, *Later* dismisses it for that session (it returns on the next launch while the update is pending). Silent when offline.
 - **Nothing repacked:** hooks are installed at process start. The target app keeps its original signature, its data, and its Play Store updates.
 
 Every hook loads independently: if one target changes in a future app update, that feature logs a failure and the rest keep working.
@@ -37,7 +38,7 @@ Full technical details — hook table, smali-parity notes, build pipeline: [MODU
 
 ## Install
 
-1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.3 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk).
+1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.4 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
 2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
 3. Force-stop Muviz Edge and open it again.
 
@@ -47,6 +48,7 @@ Needs Android 12 or newer (the target app requires it), root with **Magisk 24+ a
 
 | Muviz Edge | Module | Status |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Working — update checker added |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Working — footer removal added |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Working — launcher icon, bottom toast |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Working — no icon, centered toast |
@@ -61,7 +63,8 @@ The module is a plain `IXposedHookLoadPackage` implementation. In `handleLoadPac
 - **4 `XC_MethodReplacement` constant-return hooks** — premium state (`lh.c(String)` → `true`), rewarded-ad loader (`lu1.a(Context, hs0)` → `void`), interstitial-ad loader (`zs0.a(Context)` → `void`), PairIP license check (`LicenseClient.checkLicense` → `void`);
 - **1 remote-config flip** — the `show_widgets_banner` flag (`je0.a(String)`) is forced to `false` before the server-sent value is read, so the promo banner adapter item is never created;
 - **1 adapter trim** — the AOD designs grid's `getItemCount` (`wx1.a()`) returns `size + 1` instead of `size + 2`, so the footer item (view type 2, `screen_list_footer`) is never bound;
-- **3 view hooks** — `SettingsFragment.w(...)` and `ProFragment.H(...)` *after* hooks that hide rows and inject credits, and `HomeActivity.onCreate` *after* for the welcome toast.
+- **3 view hooks** — `SettingsFragment.w(...)` and `ProFragment.H(...)` *after* hooks that hide rows and inject credits, and `HomeActivity.onCreate` *after* for the welcome toast;
+- **1 update-check hook** (new in 1.4) — `HomeActivity.onCreate` *after*: on every launch fetch `Update.json` and show the update dialog when a newer `versionCode` exists.
 
 The module only **references** the Xposed API — the framework (Vector's legacy bridge or LSPosed) provides the real implementation at runtime. This is a hard requirement with Vector: if the API classes are compiled into the module's dex, the module is rejected with *"The Xposed API classes are compiled into the module's APK"*.
 

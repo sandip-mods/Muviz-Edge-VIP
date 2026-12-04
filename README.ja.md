@@ -6,12 +6,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · **日本語** · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**Xposed モジュールが 10 個のメソッドフックで実行時に Muviz Edge Premium を解放します。元の APK は一切変更しません。**
+**Xposed モジュールが 11 個のメソッドフックで実行時に Muviz Edge Premium を解放します。元の APK は一切変更しません。**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#インストール)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="画面下部に表示されるウェルカムトースト">
 <img src="docs/images/premium-credit.png" width="200" alt="Unlimited Access とクレジットが表示された Premium タブ">
@@ -28,6 +28,7 @@
 - **クリーンな AOD グリッド：** 「New AOD designs are in the works / Follow us / Connect with Us」のフッターアイテムは生成されず、AOD グリッドと設定の両方からウィジェットのプロモバナーが削除されます——グリッドは最後のデザインカードで終わります。
 - **クリーンな設定：** 「Check for Update」「Contact Support」の行（とセパレーター）を非表示にし、フッターを全幅に広げます。
 - **ブランディング：** Premium タブの *You have Unlimited Access* の下と設定のフッターに「Moded By Sandip Mod's」のクレジットが表示され、起動約 0.5 秒後にはモジュールアイコン入りの白いウェルカムピルが標準の**下部中央の位置に本物のシステム Toast として**表示され、450 ミリ秒でスライドインし、約 3 秒で自動的に消えます。
+- **自動アップデート：** アプリを起動するたびに本リポジトリの `Update.json` を確認し、新しいビルドがある場合は YouTube 風の**アップデートあり**ダイアログを起動直後に表示します——柔らかなフェード/スケールインと、押すとアニメーションするピル型ボタン付き。*アップデート*でリリースページを開き、*後で*はそのセッションだけ閉じます（アップデートが保留中なら次回の起動時に再表示されます）。オフライン時は何も表示しません。
 - **再パッキングなし：** フックはプロセスの起動時にインストールされます。対象アプリは元の署名・データ・Play ストアの更新をそのまま保ちます。
 
 各フックは独立して読み込まれます。将来のアプリ更新でターゲットが変わると、その機能は失敗をログに記録し、他の機能は引き続き動作します。
@@ -36,7 +37,7 @@
 
 ## インストール
 
-1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) から APK を取得するか、[v1.3 を直接ダウンロード](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)してください。
+1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) から APK を取得するか、[v1.4 を直接ダウンロード](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)してください。
 2. [Vector](https://github.com/JingMatrix/Vector) または LSPosed で有効化し、スコープに **Muviz Edge**（`com.sparkine.muvizedge`）を追加します。
 3. Muviz Edge を強制停止して再度開きます。
 
@@ -46,6 +47,7 @@ Android 12 以降（対象アプリの要件）、フレームワークには ro
 
 | Muviz Edge | モジュール | 状態 |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 動作 — アップデートチェッカー、起動時の即時ダイアログ、アニメーションボタン |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 動作 — フッター除去を追加 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 動作 — アイコン、下部トースト |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 動作 — アイコンなし、中央トースト |
@@ -60,7 +62,8 @@ Android 13 エミュレーター（x86_64）、Vector 2.2 (3120)、Play スト�
 - **4 つの `XC_MethodReplacement` 定数返却フック** — プレミアム状態（`lh.c(String)` → `true`）、リワード広告ローダー（`lu1.a(Context, hs0)` → `void`）、インタースティシャル広告ローダー（`zs0.a(Context)` → `void`）、PairIP ライセンスチェック（`LicenseClient.checkLicense` → `void`）；
 - **1 つのリモート設定フリップ** — サーバー値を読む前に `show_widgets_banner` フラグ（`je0.a(String)`）を強制的に `false` にし、プロモバナーのアダプターアイテムが生成されないようにします；
 - **1 つのアダプタートリム** — AOD デザイングリッドの `getItemCount`（`wx1.a()`）は `size + 2` の代わりに `size + 1` を返し、フッターアイテム（ビュータイプ 2、`screen_list_footer`）がバインドされないようにします；
-- **3 つのビューフック** — 行を隠してクレジットを注入する `SettingsFragment.w(...)` と `ProFragment.H(...)` の *after* フック、およびウェルカムトースト用の `HomeActivity.onCreate` の *after* フック。
+- **3 つのビューフック** — 行を隠してクレジットを注入する `SettingsFragment.w(...)` と `ProFragment.H(...)` の *after* フック、およびウェルカムトースト用の `HomeActivity.onCreate` の *after* フック；
+- **1 つのアップデートチェックフック**（1.4 の新機能）——`HomeActivity.onCreate` の *after*：起動のたびに `Update.json` を取得し、より大きい `versionCode` があればアップデートダイアログを表示します。
 
 モジュールは Xposed API を**参照するだけ**です——実際の実装はフレームワーク（Vector の legacy bridge または LSPosed）が実行時に提供します。Vector ではこれが厳格な要件です：API クラスがモジュールの dex にコンパイルされていると、*「The Xposed API classes are compiled into the module's APK」*という理由で拒否されます。
 

@@ -6,12 +6,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · **한국어** · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**Xposed 모듈이 10개의 메서드 훅으로 런타임에 Muviz Edge Premium을 잠금 해제하며, 원본 APK는 전혀 수정되지 않습니다.**
+**Xposed 모듈이 11개의 메서드 훅으로 런타임에 Muviz Edge Premium을 잠금 해제하며, 원본 APK는 전혀 수정되지 않습니다.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#설치)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="화면 하단에 표시되는 환영 토스트">
 <img src="docs/images/premium-credit.png" width="200" alt="Unlimited Access와 크레딧이 표시된 Premium 탭">
@@ -28,6 +28,7 @@
 - **깔끔한 AOD 그리드:** "New AOD designs are in the works / Follow us / Connect with Us" 푸터 항목은 아예 생성되지 않고, AOD 그리드와 설정 양쪽에서 위젯 프로모션 배너가 제거됩니다 — 그리드는 마지막 디자인 카드에서 끝납니다.
 - **깔끔한 설정:** "Check for Update"와 "Contact Support" 행(및 구분선)을 숨기고, 푸터를 전체 폭으로 넓힙니다.
 - **브랜딩:** Premium 탭의 *You have Unlimited Access* 아래와 설정 푸터에 "Moded By Sandip Mod's" 크레딧이 표시되고, 실행 약 0.5초 후 모듈 아이콘이 들어간 흰색 환영 필이 표준 **하단 중앙 위치에 실제 시스템 Toast로** 나타나 450ms 동안 슬라이드 인하며 약 3초 후 자동으로 사라집니다.
+- **자동 업데이트:** 앱을 열 때마다 모듈이 이 저장소의 `Update.json`을 확인하고, 더 새로운 빌드가 있으면 YouTube 스타일의 **업데이트 가능** 대화상자를 실행 즉시 표시합니다 — 부드러운 페이드/스케일 인과 누르면 애니메이션되는 알약형 버튼 포함. *업데이트*는 릴리스 페이지를 열고, *나중에*는 그 세션에만 닫습니다(업데이트가 대기 중이면 다음 실행 시 다시 나타납니다). 오프라인일 때는 조용합니다.
 - **재패킹 없음:** 훅은 프로세스 시작 시 설치됩니다. 대상 앱은 원본 서명, 데이터, Play 스토어 업데이트를 그대로 유지합니다.
 
 각 훅은 독립적으로 로드됩니다. 이후 앱 업데이트에서 대상이 바뀌면 그 기능은 실패를 로그에 기록하고 나머지는 계속 동작합니다.
@@ -36,7 +37,7 @@
 
 ## 설치
 
-1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)에서 APK를 받거나 [v1.3을 직접 다운로드](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)하세요.
+1. [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)에서 APK를 받거나 [v1.4를 직접 다운로드](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)하세요.
 2. [Vector](https://github.com/JingMatrix/Vector) 또는 LSPosed에서 활성화하고 스코프에 **Muviz Edge**(`com.sparkine.muvizedge`)를 추가하세요.
 3. Muviz Edge를 강제 종료한 뒤 다시 여세요.
 
@@ -46,6 +47,7 @@ Android 12 이상(대상 앱의 요구 사항)이 필요하고, 프레임워크�
 
 | Muviz Edge | 모듈 | 상태 |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 동작 — 업데이트 검사기, 실행 시 즉시 대화상자, 애니메이션 버튼 |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 동작 — 푸터 제거 추가 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 동작 — 런처 아이콘, 하단 토스트 |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 동작 — 아이콘 없음, 중앙 토스트 |
@@ -60,7 +62,8 @@ Android 13 에뮬레이터(x86_64), Vector 2.2 (3120), Play 스토어 빌드의 
 - **4개의 `XC_MethodReplacement` 상수 반환 훅** — 프리미엄 상태(`lh.c(String)` → `true`), 리워드 광고 로더(`lu1.a(Context, hs0)` → `void`), 전면 광고 로더(`zs0.a(Context)` → `void`), PairIP 라이선스 검사(`LicenseClient.checkLicense` → `void`);
 - **1개의 원격 구성 반전** — 서버 값을 읽기 전에 `show_widgets_banner` 플래그(`je0.a(String)`)를 강제로 `false`로 만들어 프로모션 배너 어댑터 항목이 생성되지 않게 합니다;
 - **1개의 어댑터 축소** — AOD 디자인 그리드의 `getItemCount`(`wx1.a()`)가 `size + 2` 대신 `size + 1`을 반환하여 푸터 항목(뷰 타입 2, `screen_list_footer`)이 바인딩되지 않게 합니다;
-- **3개의 뷰 훅** — 행을 숨기고 크레딧을 주입하는 `SettingsFragment.w(...)`와 `ProFragment.H(...)`의 *after* 훅, 그리고 환영 토스트를 담당하는 `HomeActivity.onCreate`의 *after* 훅.
+- **3개의 뷰 훅** — 행을 숨기고 크레딧을 주입하는 `SettingsFragment.w(...)`와 `ProFragment.H(...)`의 *after* 훅, 그리고 환영 토스트를 담당하는 `HomeActivity.onCreate`의 *after* 훅;
+- **1개의 업데이트 확인 훅**(1.4의 새로운 기능) — `HomeActivity.onCreate`의 *after*: 실행할 때마다 `Update.json`을 가져와 더 큰 `versionCode`가 있으면 업데이트 대화상자를 표시합니다.
 
 모듈은 Xposed API를 **참조만** 합니다 — 실제 구현은 프레임워크(Vector의 legacy bridge 또는 LSPosed)가 런타임에 제공합니다. Vector에서는 이것이 엄격한 요구 사항입니다: API 클래스가 모듈의 dex에 컴파일되어 있으면 *"The Xposed API classes are compiled into the module's APK"*라는 이유로 거부됩니다.
 

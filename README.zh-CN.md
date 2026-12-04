@@ -6,12 +6,12 @@
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**一个 Xposed 模块，在运行时通过十个方法钩子解锁 Muviz Edge Premium，完全不修改原始 APK。**
+**一个 Xposed 模块，在运行时通过十一个方法钩子解锁 Muviz Edge Premium，完全不修改原始 APK。**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#安装)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="屏幕底部的欢迎提示">
 <img src="docs/images/premium-credit.png" width="200" alt="Premium 页显示 Unlimited Access 与署名">
@@ -28,6 +28,7 @@
 - **清爽的 AOD 网格：** "New AOD designs are in the works / Follow us / Connect with Us" 页脚项永远不会被创建，AOD 网格和设置页中的小组件推广横幅也被移除——网格直接以最后一张设计卡片结尾。
 - **清爽的设置页：** 隐藏"检查更新"和"联系支持"行（及其分隔线），页脚扩展为全宽。
 - **品牌标识：** 在 Premium 页的 *You have Unlimited Access* 下方和设置页页脚显示 "Moded By Sandip Mod's" 署名；启动约 0.5 秒后，一个带模块图标的白色欢迎提示作为真正的系统 **Toast 出现在标准的底部居中位置**，450 毫秒滑入，约 3 秒后自动消失。
+- **自动更新：** 每次启动应用时，模块都会检查本仓库中的 `Update.json`，若有更新的构建，会在启动时立即显示 YouTube 风格的**有可用更新**对话框——带有柔和的淡入/缩放动画以及按下时会弹动的胶囊按钮。*更新*会打开发布页面；*稍后*仅在本次会话中关闭（只要更新仍待安装，下次启动会再次显示）。离线时保持静默。
 - **不重新打包：** 钩子在进程启动时安装。目标应用保留原始签名、数据和 Play 商店更新。
 
 每个钩子独立加载：如果未来应用更新改变了某个目标，该功能会记录失败，其余功能继续正常工作。
@@ -36,7 +37,7 @@
 
 ## 安装
 
-1. 从 [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) 获取 APK，或直接[下载 v1.3](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)。
+1. 从 [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) 获取 APK，或直接[下载 v1.4](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)。
 2. 在 [Vector](https://github.com/JingMatrix/Vector) 或 LSPosed 中启用本模块，并将 **Muviz Edge**（`com.sparkine.muvizedge`）加入作用域。
 3. 强制停止 Muviz Edge 并重新打开。
 
@@ -46,6 +47,7 @@
 
 | Muviz Edge | 模块 | 状态 |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ 正常——更新检查器、启动即时对话框、动画按钮 |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ 正常——新增页脚移除 |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ 正常——启动图标、底部 Toast |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ 正常——无图标、居中 Toast |
@@ -60,7 +62,8 @@
 - **4 个 `XC_MethodReplacement` 常量返回钩子**——高级状态（`lh.c(String)` → `true`）、激励广告加载器（`lu1.a(Context, hs0)` → `void`）、插页广告加载器（`zs0.a(Context)` → `void`）、PairIP 许可检查（`LicenseClient.checkLicense` → `void`）；
 - **1 个远程配置翻转**——在读取服务器下发的值之前，将 `show_widgets_banner` 标志（`je0.a(String)`）强制为 `false`，因此推广横幅适配器项永远不会被创建；
 - **1 个适配器裁剪**——AOD 设计网格的 `getItemCount`（`wx1.a()`）返回 `size + 1` 而不是 `size + 2`，因此页脚项（视图类型 2，`screen_list_footer`）永远不会被绑定；
-- **3 个视图钩子**——`SettingsFragment.w(...)` 和 `ProFragment.H(...)` 的 *after* 钩子用于隐藏行并注入署名，`HomeActivity.onCreate` 的 *after* 钩子负责欢迎 Toast。
+- **3 个视图钩子**——`SettingsFragment.w(...)` 和 `ProFragment.H(...)` 的 *after* 钩子用于隐藏行并注入署名，`HomeActivity.onCreate` 的 *after* 钩子负责欢迎 Toast；
+- **1 个更新检查钩子**（1.4 新增）——`HomeActivity.onCreate` 的 *after*：每次启动都会获取 `Update.json`，当存在更大的 `versionCode` 时显示更新对话框。
 
 模块只**引用** Xposed API——真实实现由框架（Vector 的 legacy bridge 或 LSPosed）在运行时提供。这对 Vector 是硬性要求：如果 API 类被编译进模块的 dex，模块会被拒绝加载，提示 *"The Xposed API classes are compiled into the module's APK"*。
 

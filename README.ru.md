@@ -6,12 +6,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · **Русский** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**Xposed-модуль, который разблокирует Muviz Edge Premium во время выполнения с помощью десяти хуков методов, не затрагивая оригинальный APK.**
+**Xposed-модуль, который разблокирует Muviz Edge Premium во время выполнения с помощью одиннадцати хуков методов, не затрагивая оригинальный APK.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#установка)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Приветственный тост внизу экрана">
 <img src="docs/images/premium-credit.png" width="200" alt="Вкладка Premium с Unlimited Access и подписью">
@@ -28,6 +28,7 @@
 - **Чистая сетка AOD:** элемент подвала "New AOD designs are in the works / Follow us / Connect with Us" никогда не создаётся, а промо-баннер виджетов удалён как из сетки AOD, так и из настроек — сетка просто заканчивается последней карточкой дизайна.
 - **Чистые настройки:** строки "Check for Update" и "Contact Support" (и их разделители) скрыты, а подвал расширен на всю ширину.
 - **Брендинг:** подпись "Moded By Sandip Mod's" появляется под *You have Unlimited Access* на вкладке Premium и в подвале настроек, а белый приветственный пилот с иконкой модуля показывается как настоящий системный **Toast в стандартном нижнем центральном положении** ~0,5 с после запуска, въезжает за 450 мс и исчезает через ~3 с.
+- **Автообновление:** при каждом запуске приложения модуль проверяет свой `Update.json` в этом репозитории и, если доступна более новая сборка, сразу показывает диалог **Доступно обновление** в стиле YouTube — с мягким появлением (fade/scale) и кнопками-пилюлями, анимирующимися при нажатии. *Обновить* открывает страницу релиза; *Позже* закрывает диалог только на текущий сеанс (при следующем запуске он появится снова, пока обновление не установлено). Молчит без сети.
 - **Ничего не перепаковано:** хуки устанавливаются при старте процесса. Целевое приложение сохраняет оригинальную подпись, свои данные и обновления из Play Store.
 
 Каждый хук загружается независимо: если цель изменится в будущем обновлении приложения, эта функция запишет сбой в лог, а остальные продолжат работать.
@@ -36,7 +37,7 @@
 
 ## Установка
 
-1. Возьмите APK из [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) или [скачайте v1.3 напрямую](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk).
+1. Возьмите APK из [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) или [скачайте v1.4 напрямую](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
 2. Включите его в [Vector](https://github.com/JingMatrix/Vector) или LSPosed с **Muviz Edge** (`com.sparkine.muvizedge`) в scope.
 3. Остановите Muviz Edge принудительно и откройте снова.
 
@@ -46,6 +47,7 @@
 
 | Muviz Edge | Модуль | Статус |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Работает — проверка обновлений, мгновенный диалог при запуске, анимированные кнопки |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Работает — добавлено удаление подвала |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Работает — иконка, тост внизу |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Работает — без иконки, тост по центру |
@@ -60,7 +62,8 @@
 - **4 хука `XC_MethodReplacement` с постоянным возвратом** — премиум-состояние (`lh.c(String)` → `true`), загрузчик rewarded-рекламы (`lu1.a(Context, hs0)` → `void`), загрузчик interstitial-рекламы (`zs0.a(Context)` → `void`), проверка лицензии PairIP (`LicenseClient.checkLicense` → `void`);
 - **1 переключение remote-config** — флаг `show_widgets_banner` (`je0.a(String)`) принудительно выставляется в `false` до чтения значения с сервера, поэтому элемент промо-баннера никогда не создаётся;
 - **1 усечение адаптера** — `getItemCount` сетки дизайнов AOD (`wx1.a()`) возвращает `size + 1` вместо `size + 2`, поэтому элемент подвала (тип view 2, `screen_list_footer`) никогда не привязывается;
-- **3 хука представлений** — хуки *after* в `SettingsFragment.w(...)` и `ProFragment.H(...)` скрывают строки и добавляют подписи, а хук *after* в `HomeActivity.onCreate` отвечает за приветственный тост.
+- **3 хука представлений** — хуки *after* в `SettingsFragment.w(...)` и `ProFragment.H(...)` скрывают строки и добавляют подписи, а хук *after* в `HomeActivity.onCreate` отвечает за приветственный тост;
+- **1 хук проверки обновлений** (новое в 1.4) — *after* в `HomeActivity.onCreate`: при каждом запуске запрашивает `Update.json` и показывает диалог обновления, если существует больший `versionCode`.
 
 Модуль только **ссылается** на API Xposed — реальную реализацию предоставляет фреймворк (legacy-мост Vector или LSPosed) во время выполнения. Это жёсткое требование Vector: если классы API скомпилированы в dex модуля, он отклоняется с сообщением *"The Xposed API classes are compiled into the module's APK"*.
 

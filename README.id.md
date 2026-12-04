@@ -6,12 +6,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Bahasa Indonesia** · [Bahasa Melayu](README.ms.md)
 
-**Modul Xposed yang membuka Muviz Edge Premium saat runtime dengan sepuluh method hook, tanpa mengubah APK asli.**
+**Modul Xposed yang membuka Muviz Edge Premium saat runtime dengan sebelas method hook, tanpa mengubah APK asli.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#instalasi)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Toast sambutan di bagian bawah layar">
 <img src="docs/images/premium-credit.png" width="200" alt="Tab Premium dengan Unlimited Access dan kredit">
@@ -28,6 +28,7 @@
 - **Petak AOD bersih:** item footer "New AOD designs are in the works / Follow us / Connect with Us" tidak pernah dibuat, dan banner promosi widget dihapus dari petak AOD maupun Pengaturan — petak berakhir di kartu desain terakhir.
 - **Pengaturan bersih:** baris "Check for Update" dan "Contact Support" (beserta pemisahnya) disembunyikan, dan footer dilebarkan sampai penuh.
 - **Branding:** kredit "Moded By Sandip Mod's" muncul di bawah *You have Unlimited Access* pada tab Premium dan di footer Pengaturan, dan pil sambutan putih dengan ikon modul tampil sebagai **Toast sistem sungguhan pada posisi standar bawah-tengah** ~0,5 detik setelah peluncuran, meluncur masuk dalam 450 md, dan hilang otomatis setelah ~3 detik.
+- **Pembaruan otomatis:** pada setiap peluncuran aplikasi modul memeriksa `Update.json` di repositori ini dan, saat ada build lebih baru, langsung menampilkan dialog **Pembaruan tersedia** bergaya YouTube — dengan fade/skala lembut dan tombol pil yang beranimasi saat ditekan. *Perbarui* membuka halaman rilis; *Nanti* menutupnya hanya untuk sesi itu (muncul lagi pada peluncuran berikutnya selama pembaruan masih tertunda). Senyap saat offline.
 - **Tidak ada yang dipaketkan ulang:** hook dipasang saat proses dimulai. Aplikasi target mempertahankan tanda tangan asli, datanya, dan pembaruan Play Store.
 
 Setiap hook dimuat secara independen: jika satu target berubah pada pembaruan aplikasi mendatang, fitur itu mencatat kegagalan dan sisanya tetap bekerja.
@@ -36,7 +37,7 @@ Detail teknis lengkap — tabel hook, catatan paritas smali, pipeline build: [MO
 
 ## Instalasi
 
-1. Ambil APK dari [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) atau [unduh v1.3 langsung](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk).
+1. Ambil APK dari [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) atau [unduh v1.4 langsung](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
 2. Aktifkan di [Vector](https://github.com/JingMatrix/Vector) atau LSPosed dengan **Muviz Edge** (`com.sparkine.muvizedge`) dalam scope.
 3. Force-stop Muviz Edge lalu buka lagi.
 
@@ -46,6 +47,7 @@ Butuh Android 12 atau lebih baru (syarat aplikasi target), root dengan **Magisk 
 
 | Muviz Edge | Modul | Status |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Berfungsi — pemeriksa pembaruan, dialog instan saat peluncuran, tombol beranimasi |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Berfungsi — penghapusan footer ditambahkan |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Berfungsi — ikon launcher, toast bawah |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Berfungsi — tanpa ikon, toast tengah |
@@ -60,7 +62,8 @@ Modul ini adalah implementasi `IXposedHookLoadPackage` biasa. Di `handleLoadPack
 - **4 hook `XC_MethodReplacement` berembalian konstan** — status premium (`lh.c(String)` → `true`), pemuat iklan rewarded (`lu1.a(Context, hs0)` → `void`), pemuat iklan interstitial (`zs0.a(Context)` → `void`), pemeriksaan lisensi PairIP (`LicenseClient.checkLicense` → `void`);
 - **1 pembalikan konfigurasi remote** — flag `show_widgets_banner` (`je0.a(String)`) dipaksa ke `false` sebelum nilai dari server dibaca, sehingga item banner promosi tidak pernah dibuat;
 - **1 pemangkasan adapter** — `getItemCount` petak desain AOD (`wx1.a()`) mengembalikan `size + 1` alih-alih `size + 2`, sehingga item footer (tipe tampilan 2, `screen_list_footer`) tidak pernah diikat;
-- **3 hook tampilan** — hook *after* pada `SettingsFragment.w(...)` dan `ProFragment.H(...)` yang menyembunyikan baris dan menyuntikkan kredit, serta hook *after* pada `HomeActivity.onCreate` untuk toast sambutan.
+- **3 hook tampilan** — hook *after* pada `SettingsFragment.w(...)` dan `ProFragment.H(...)` yang menyembunyikan baris dan menyuntikkan kredit, serta hook *after* pada `HomeActivity.onCreate` untuk toast sambutan;
+- **1 hook pemeriksa pembaruan** (baru di 1.4) — *after* pada `HomeActivity.onCreate`: setiap peluncuran mengambil `Update.json` dan menampilkan dialog pembaruan jika ada `versionCode` yang lebih tinggi.
 
 Modul hanya **merujuk** API Xposed — implementasi aslinya disediakan kerangka kerja (legacy bridge Vector atau LSPosed) saat runtime. Ini syarat mutlak Vector: jika kelas API dikompilasi ke dalam dex modul, modul ditolak dengan pesan *"The Xposed API classes are compiled into the module's APK"*.
 

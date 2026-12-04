@@ -6,12 +6,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **Español** · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-**Un módulo Xposed que desbloquea Muviz Edge Premium en tiempo de ejecución con diez hooks de métodos, sin tocar el APK original.**
+**Un módulo Xposed que desbloquea Muviz Edge Premium en tiempo de ejecución con once hooks de métodos, sin tocar el APK original.**
 
 [![Release](https://img.shields.io/github/v/release/sandip-mods/Muviz-Edge-VIP?color=5B3DF5&label=release&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Downloads](https://img.shields.io/github/downloads/sandip-mods/Muviz-Edge-VIP/total?color=3DDC84&logo=android&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases)
 [![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=fff&style=for-the-badge)](#instalación)
-[![Download](https://img.shields.io/badge/Download-v1.3-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk)
+[![Download](https://img.shields.io/badge/Download-v1.4-3DDC84?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk)
 
 <img src="docs/images/welcome-toast.png" width="200" alt="Toast de bienvenida en la parte inferior de la pantalla">
 <img src="docs/images/premium-credit.png" width="200" alt="Pestaña Premium con Unlimited Access y el crédito">
@@ -28,6 +28,7 @@
 - **Cuadrícula AOD limpia:** el elemento de pie "New AOD designs are in the works / Follow us / Connect with Us" nunca se crea, y el banner promocional de widgets se elimina tanto de la cuadrícula AOD como de los ajustes — la cuadrícula simplemente termina en la última tarjeta de diseño.
 - **Ajustes limpios:** las filas "Check for Update" y "Contact Support" (y sus separadores) se ocultan, y el pie se ensancha a todo el ancho.
 - **Marca:** un crédito "Moded By Sandip Mod's" aparece bajo *You have Unlimited Access* en la pestaña Premium y en el pie de ajustes, y una píldora blanca de bienvenida con el icono del módulo se muestra como un **Toast real del sistema en la posición estándar inferior centrada** ~0,5 s después del inicio, deslizándose en 450 ms y desapareciendo tras ~3 s.
+- **Actualización automática:** en cada inicio de la app el módulo consulta su `Update.json` en este repositorio y, cuando hay una versión más nueva, muestra al instante el diálogo **Actualización disponible** estilo YouTube — con un suave fundido/escala y botones tipo píldora que se animan al pulsar. *Actualizar* abre la página de la versión; *Más tarde* lo descarta solo para esa sesión (vuelve a aparecer en el siguiente inicio mientras la actualización siga pendiente). Silencioso sin conexión.
 - **Nada reempaquetado:** los hooks se instalan al iniciar el proceso. La app objetivo conserva su firma original, sus datos y sus actualizaciones de Play Store.
 
 Cada hook se carga de forma independiente: si un objetivo cambia en una futura actualización de la app, esa función registra un fallo y las demás siguen funcionando.
@@ -36,7 +37,7 @@ Detalles técnicos completos — tabla de hooks, notas de paridad smali, proceso
 
 ## Instalación
 
-1. Obtén el APK de [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) o [descarga la v1.3 directamente](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.3/MuvizEdgeVIP_v1.3.apk).
+1. Obtén el APK de [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) o [descarga la v1.4 directamente](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.4/MuvizEdgeVIP_v1.4.apk).
 2. Actívalo en [Vector](https://github.com/JingMatrix/Vector) o LSPosed con **Muviz Edge** (`com.sparkine.muvizedge`) en el ámbito.
 3. Fuerza la detención de Muviz Edge y ábrelo de nuevo.
 
@@ -46,6 +47,7 @@ Necesita Android 12 o más reciente (lo exige la app objetivo), root con **Magis
 
 | Muviz Edge | Módulo | Estado |
 |---|---|---|
+| 2.1.6.0 (145) | 1.4 (build 5) | ✅ Funcionando — comprobador de actualizaciones, diálogo instantáneo al inicio, botones animados |
 | 2.1.6.0 (145) | 1.3 (build 4) | ✅ Funcionando — eliminación del pie añadida |
 | 2.1.6.0 (145) | 1.2 (build 3) | ✅ Funcionando — icono, toast inferior |
 | 2.1.6.0 (145) | 1.1 (build 2) | ✅ Funcionando — sin icono, toast centrado |
@@ -60,7 +62,8 @@ El módulo es una implementación sencilla de `IXposedHookLoadPackage`. En `hand
 - **4 hooks `XC_MethodReplacement` de retorno constante** — estado premium (`lh.c(String)` → `true`), cargador de anuncios recompensados (`lu1.a(Context, hs0)` → `void`), cargador de anuncios intersticiales (`zs0.a(Context)` → `void`), comprobación de licencia PairIP (`LicenseClient.checkLicense` → `void`);
 - **1 inversión de configuración remota** — el flag `show_widgets_banner` (`je0.a(String)`) se fuerza a `false` antes de leer el valor del servidor, por lo que el elemento banner del adaptador nunca se crea;
 - **1 recorte de adaptador** — el `getItemCount` de la cuadrícula de diseños AOD (`wx1.a()`) devuelve `size + 1` en lugar de `size + 2`, por lo que el elemento de pie (tipo de vista 2, `screen_list_footer`) nunca se enlaza;
-- **3 hooks de vistas** — hooks *after* en `SettingsFragment.w(...)` y `ProFragment.H(...)` que ocultan filas e inyectan créditos, y un hook *after* en `HomeActivity.onCreate` para el toast de bienvenida.
+- **3 hooks de vistas** — hooks *after* en `SettingsFragment.w(...)` y `ProFragment.H(...)` que ocultan filas e inyectan créditos, y un hook *after* en `HomeActivity.onCreate` para el toast de bienvenida;
+- **1 hook de comprobación de actualizaciones** (nuevo en 1.4) — *after* en `HomeActivity.onCreate`: en cada inicio consulta `Update.json` y muestra el diálogo de actualización cuando existe un `versionCode` mayor.
 
 El módulo solo **referencia** la API de Xposed — la implementación real la proporciona el framework (el puente legacy de Vector o LSPosed) en tiempo de ejecución. Es un requisito estricto con Vector: si las clases de la API se compilan en el dex del módulo, este es rechazado con *"The Xposed API classes are compiled into the module's APK"*.
 
