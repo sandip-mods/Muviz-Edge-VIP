@@ -37,9 +37,13 @@
 
 ## Install
 
-1. Get the APK from [Releases](https://github.com/sandip-mods/Muviz-Edge-VIP/releases) or [download v1.5 directly](https://github.com/sandip-mods/Muviz-Edge-VIP/releases/download/v1.5/MuvizEdgeVIP_v1.5.apk).
-2. Enable it in [Vector](https://github.com/JingMatrix/Vector) or LSPosed with **Muviz Edge** (`com.sparkine.muvizedge`) in scope.
-3. Force-stop Muviz Edge and open it again.
+1. Install the Vector or LSPosed module zip, and reboot.
+2. Download `MuvizEdgeVIP_v1.5.apk` from [Releases](https://github.com/Xposed-Modules-Repo/io.github.sandip_mods.muvizedge/releases) and install it like a normal app.
+   - Coming from the old package `com.sandipmods.muvizedge` (v1.3 or earlier)? Uninstall it first — the package name changed.
+3. Open the Vector/LSPosed **Manager → Modules → Muviz Edge VIP**:
+   - Toggle the module **on**;
+   - In the scope, check **Muviz Edge** (`com.sparkine.muvizedge`).
+4. Force-stop Muviz Edge (or reboot) and open it. Done.
 
 ## 相容性
 
